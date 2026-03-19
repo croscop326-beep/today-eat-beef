@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《踏莎行》课后巩固</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .app-container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.2);
+            overflow: hidden;
+            padding: 24px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .nav-btn:hover {
+            background: #cbd5e1;
+        }
+        .view {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        @keyframes fade { from { opacity:0.3; } to { opacity:1; } }
+        .active-view {
+            display: block;
+        }
+        /* 主页菜单 */
+        .home-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 15px;
+        }
+        .big-option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 28px;
+            padding: 28px 20px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 6px -2px #00000010;
+        }
+        .big-option:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: scale(1.01);
+        }
+        .big-option small {
+            display: block;
+            font-size: 1rem;
+            font-weight: 400;
+            color: #475569;
+            margin-top: 8px;
+        }
+        /* 思维导图卡片式布局 */
+        .mindmap-box {
+            background: #f1f4f9;
+            border-radius: 28px;
+            padding: 24px 18px;
+            margin: 16px 0;
+        }
+        .main-node {
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            padding: 16px 28px;
+            border-radius: 60px;
+            box-shadow: 0 10px 15px -5px #2563eb80;
+            width: fit-content;
+            margin: 0 auto 25px auto;
+        }
+        .mindmap-node {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px 20px;
+        }
+        .branch {
+            border-radius: 28px;
+            padding: 18px 16px;
+            flex: 1 1 200px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: transform 0.1s ease;
+        }
+        .branch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .mindmap-node .branch:nth-child(1) { background: #e6f0ff; }
+        .mindmap-node .branch:nth-child(2) { background: #e6ffe6; }
+        .mindmap-node .branch:nth-child(3) { background: #fff0e6; }
+        .mindmap-node .branch:nth-child(4) { background: #f0e6ff; }
+        .mindmap-node .branch:nth-child(5) { background: #ffe6f0; }
+        .mindmap-node .branch:nth-child(6) { background: #e6ffff; }
+        .mindmap-node .branch:nth-child(7) { background: #ffffe6; }
+        .mindmap-node .branch:nth-child(8) { background: #e6f0ff; }
+        .mindmap-node .branch:nth-child(9) { background: #e6ffe6; }
+
+        .branch h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #bae6fd;
+            padding-bottom: 6px;
+            font-size: 1.1rem;
+        }
+        .branch ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .branch li {
+            padding: 5px 0 5px 22px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="%233b82f6"><circle cx="12" cy="12" r="5"/></svg>') left center no-repeat;
+            background-size: 14px;
+            margin-bottom: 5px;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+        .branch .nested {
+            margin-left: 18px;
+            list-style-type: circle;
+        }
+        /* 题目样式 */
+        .quiz-section {
+            margin-bottom: 28px;
+            background: #fafcff;
+            border-radius: 28px;
+            padding: 16px 20px;
+            border: 1px solid #dbe5f0;
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1e3a5f;
+            margin-bottom: 16px;
+            border-left: 6px solid #2563eb;
+            padding-left: 16px;
+        }
+        .sub-question {
+            margin: 18px 0;
+            padding: 10px 12px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 2px 6px #e2e8f0;
+        }
+        .question-stem {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0b2a4a;
+        }
+        .pinyin-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px 30px;
+            margin: 10px 0;
+        }
+        .pinyin-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 6px 16px 6px 12px;
+            border-radius: 30px;
+        }
+        .pinyin-item label {
+            font-weight: 500;
+            color: #0f3b6a;
+        }
+        .pinyin-item input {
+            border: none;
+            border-bottom: 2px solid #2563eb50;
+            background: transparent;
+            width: 70px;
+            padding: 4px 6px;
+            outline: none;
+            font-size: 1rem;
+        }
+        .pinyin-item input:focus {
+            border-bottom-color: #2563eb;
+        }
+        .fill-inline {
+            display: inline-flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px 0;
+            background: #ffffff;
+            padding: 4px 6px;
+            border-radius: 12px;
+            margin: 2px 0;
+        }
+        .fill-inline .text-part {
+            font-size: 1.1rem;
+            color: #1e293b;
+            white-space: pre-wrap;
+        }
+        .fill-inline .dash-input {
+            border: none;
+            border-bottom: 2px solid #2563eb;
+            background: transparent;
+            width: 120px;
+            padding: 4px 6px;
+            font-size: 1rem;
+            outline: none;
+            margin: 0 2px;
+            text-align: center;
+        }
+        .fill-inline .dash-input:focus {
+            border-bottom-width: 3px;
+            background: #eef2ff;
+        }
+        .fill-item {
+            margin: 16px 0;
+        }
+        .textarea-box {
+            margin-top: 8px;
+            position: relative;
+        }
+        .textarea-box textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            font-size: 1rem;
+            resize: vertical;
+            background: #f9fcff;
+        }
+        .word-count {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-top: 4px;
+            margin-right: 8px;
+        }
+        .word-count.warning {
+            color: #b45309;
+            font-weight: 500;
+        }
+        .submit-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 16px 28px;
+            border-radius: 50px;
+            width: 100%;
+            cursor: pointer;
+            margin: 20px 0 10px;
+            box-shadow: 0 6px 14px #2563eb50;
+        }
+        .submit-btn:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .result-area {
+            background: #e6f0ff;
+            border-radius: 26px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1rem;
+            white-space: pre-line;
+        }
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px #00000010;
+        }
+        .record-table th {
+            background: #2563eb;
+            color: white;
+            font-weight: 500;
+            padding: 12px 6px;
+        }
+        .record-table td {
+            border-bottom: 1px solid #ddd;
+            padding: 12px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .back-home-btn {
+            background: transparent;
+            border: 2px solid #2563eb;
+            color: #2563eb;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 20px;
+            width: 100%;
+            cursor: pointer;
+        }
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .score-badge {
+            background: #2563eb;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>📘 《踏莎行》课后巩固</h1>
+
+    <div class="nav-bar">
+        <button class="nav-btn" id="goHomeBtn">🏠 主页</button>
+        <button class="nav-btn" id="goMindmapBtn">🧠 重难点</button>
+        <button class="nav-btn" id="goQuizBtn">📝 课后练习</button>
+        <button class="nav-btn" id="goAdminBtn">📋 后台数据</button>
+    </div>
+
+    <!-- 主页视图 -->
+    <div id="homeView" class="view active-view">
+        <div class="home-menu">
+            <div class="big-option" id="optionMindmap">
+                🔍 获取重难点
+                <small>思维导图 · 核心知识</small>
+            </div>
+            <div class="big-option" id="optionQuiz">
+                ✏️ 完成课后练习
+                <small>自动批改拼音默写 · 主观题记录</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重难点视图 -->
+    <div id="mindmapView" class="view">
+        <h2 style="margin-bottom: 12px;">🧠 重难点 · 思维导图</h2>
+        <div id="mindmapContainer" class="mindmap-box"></div>
+        <button class="back-home-btn" id="backFromMindmap">← 返回主页</button>
+    </div>
+
+    <!-- 课后练习视图 -->
+    <div id="quizView" class="view">
+        <h2 style="margin-bottom: 6px;">📝 课后练习</h2>
+        <p style="color: #475569; margin-bottom: 16px;">👇 所有题目必填，开放题不少于150字。拼音和默写自动判分。</p>
+        <div id="quizContainer"></div>
+        <button class="submit-btn" id="submitQuizBtn">✅ 提交并查看得分</button>
+        <div id="quizResult" class="result-area">尚未提交任何答案。</div>
+        <button class="back-home-btn" id="backFromQuiz">← 返回主页</button>
+    </div>
+
+    <!-- 后台数据视图 -->
+    <div id="adminView" class="view">
+        <h2>📊 后台数据 (学生提交记录)</h2>
+        <p style="color: #4b5563;">每次提交的答案和得分都会存储在这里。</p>
+        <div class="admin-actions">
+            <button class="clear-btn" id="clearRecordsBtn">🧹 清空所有记录</button>
+            <button class="nav-btn" id="refreshAdminBtn">🔄 刷新显示</button>
+        </div>
+        <div id="adminRecords"></div>
+        <button class="back-home-btn" id="backFromAdmin">← 返回主页</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 思维导图数据 ----------
+        const mindmapData = [
+            {
+                "title": "秦观《踏莎行·郴州旅舍》教学重难点",
+                "children": [
+                    {
+                        "title": "学习目标",
+                        "children": [
+                            {"title": "掌握词作生字词与经典典故"},
+                            {"title": "体会秦观贬谪之苦的四层愁绪"},
+                            {"title": "理解以景衬情、层层深入的写作手法"},
+                            {"title": "对比秦观与苏轼贬谪中的不同人生态度"}
+                        ]
+                    },
+                    {
+                        "title": "作者简介",
+                        "children": [
+                            {"title": "字号：少游，淮海居士，山抹微云君"},
+                            {"title": "地位：苏门四学士，北宋婉约派代表"},
+                            {"title": "词风：清新婉丽、情韵兼胜，写柔情与身世之感"},
+                            {"title": "名句：金风玉露一相逢，便胜却人间无数"}
+                        ]
+                    },
+                    {
+                        "title": "创作背景",
+                        "children": [
+                            {"title": "时代背景：北宋新旧党争（王安石vs司马光）"},
+                            {"title": "直接原因：高太后去世后旧党遭打压，秦观受党祸牵连"},
+                            {"title": "贬谪经历：杭州→处州→郴州→横州→雷州，返程病逝藤州"},
+                            {"title": "创作时间：绍圣四年（1097年），离郴前作于郴州旅舍"}
+                        ]
+                    },
+                    {
+                        "title": "文本细读",
+                        "children": [
+                            {"title": "结构：上片写景，下片叙实"},
+                            {"title": "生字词：莎（suō）、郴（chēn）、砌（qì）、重（chóng）"},
+                            {"title": "核心意象：桃源、杜鹃、郴江郴山"},
+                            {"title": "经典典故", "children": [{"title": "驿寄梅花"}, {"title": "鱼传尺素"}]},
+                            {"title": "四层愁绪", "children": [
+                                {"title": "第一层：进退两难的矛盾之愁（仕途）"},
+                                {"title": "第二层：孤身漂泊的思乡之愁（思乡）"},
+                                {"title": "第三层：愁绪难遣的无言之愁（心绪）"},
+                                {"title": "第四层：身世无常的命运之愁（命运）"}
+                            ]}
+                        ]
+                    },
+                    {
+                        "title": "艺术手法",
+                        "children": [
+                            {"title": "以景衬情：晦暗之景烘托凄苦之情"},
+                            {"title": "层层深入：从仕途→思乡→心绪→命运，愁绪逐步深化"},
+                            {"title": "化实为虚：借郴江郴山发问，抒政治失意之愤"},
+                            {"title": "典故运用：借鸿雁传书典故，反增愁恨"},
+                            {"title": "炼字精准：迷、失、孤、寒、砌等字巧用"}
+                        ]
+                    },
+                    {
+                        "title": "课堂小结",
+                        "children": [
+                            {"title": "情感主旨：融贬谪凄苦、内心压抑、身世悲慨于一体，抒对现实政治的不满"},
+                            {"title": "语言特色：字字含愁，句句含泪，炼字精准"}
+                        ]
+                    },
+                    {
+                        "title": "课后拓展",
+                        "children": [
+                            {"title": "背诵默写全词，把握层层愁绪"},
+                            {"title": "对比赏析：秦观与苏轼贬谪题材词作的人生态度"},
+                            {"title": "完成课后练习，巩固重难点"}
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ---------- 主观题题库数据（含标准答案）----------
+        const subjectiveQuestions = [
+            {
+                section: "一、给下列加点字标注拼音（每题2分，共10分）",
+                type: 'pinyin',
+                items: [
+                    { label: "踏莎（ ）行", key: "p1", correct: "suō" },
+                    { label: "郴（ ）州旅舍", key: "p2", correct: "chēn" },
+                    { label: "砌（ ）成此恨", key: "p3", correct: "qì" },
+                    { label: "无重（ ）数", key: "p4", correct: "chóng" },
+                    { label: "驿（ ）寄梅花", key: "p5", correct: "yì" }
+                ]
+            },
+            {
+                section: "二、诗词默写填空（每空3分，共15分）",  // 实际5空每空3分共15分，但用户之前写30分，可能分值变化；我们按每空3分计
+                type: 'fillInline',
+                items: [
+                    { before: "雾失楼台，", after: "，桃源望断无寻处。", key: "f1", correct: "月迷津渡" },
+                    { before: "可堪孤馆闭春寒，", after: "。", key: "f2", correct: "杜鹃声里斜阳暮" },
+                    { before: "", after: "，鱼传尺素，砌成此恨无重数。", key: "f3", correct: "驿寄梅花" },
+                    { before: "郴江幸自绕郴山，", after: "？", key: "f4", correct: "为谁流下潇湘去" },
+                    { before: "秦观在《鹊桥仙》中写下的千古名句：", after: "，便胜却人间无数。", key: "f5", correct: "金风玉露一相逢" }
+                ]
+            },
+            {
+                section: "三、诗词理解题（每题10分，共40分）",  // 不自动判分，但必须填写
+                type: 'essay',
+                items: [
+                    { question: "1、词中 “迷”“失” 二字的妙处是什么？请结合词句简要分析。", key: "e1" },
+                    { question: "2、杜鹃这一意象在词中有何作用？蕴含了作者怎样的情感？", key: "e2" },
+                    { question: "3、作者为何说友人的书信 “砌成此恨无重数”？“砌” 字的表达效果是什么？", key: "e3" },
+                    { question: "4、结尾 “郴江幸自绕郴山，为谁流下潇湘去？” 采用了怎样的写作手法？抒发了作者怎样的愁绪？", key: "e4" }
+                ]
+            },
+            {
+                section: "四、开放探究题（20分，不少于150字）",
+                type: 'essay',
+                items: [
+                    { question: "同样面对贬谪的人生境遇，秦观在《踏莎行·郴州旅舍》中满是凄苦愁恨，苏轼却在《定风波》中展现出豁达旷达的胸襟。请结合两首词的意象、情感、写作手法，谈谈你更欣赏哪一种人生态度，并说明理由。", key: "open", minWords: 150 }
+                ]
+            }
+        ];
+
+        // 计算拼音和默写总分
+        const totalScorePinyinFill = (() => {
+            let total = 0;
+            subjectiveQuestions.forEach(section => {
+                if (section.type === 'pinyin') total += section.items.length * 2;  // 每题2分
+                if (section.type === 'fillInline') total += section.items.length * 3; // 每空3分
+            });
+            return total; // 10 + 15 = 25分
+        })();
+
+        const STORAGE_KEY = 'subjective_records_tasha_v4';
+
+        function getStoredRecords() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveRecord(record) {
+            const records = getStoredRecords();
+            records.push(record);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function clearAllRecords() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        const views = {
+            home: document.getElementById('homeView'),
+            mindmap: document.getElementById('mindmapView'),
+            quiz: document.getElementById('quizView'),
+            admin: document.getElementById('adminView')
+        };
+
+        function showView(viewName) {
+            Object.values(views).forEach(v => v.classList.remove('active-view'));
+            views[viewName].classList.add('active-view');
+        }
+
+        // 渲染思维导图
+        function renderBranch(node) {
+            let html = `<div class="branch"><h3>${node.title}</h3>`;
+            if (node.children && node.children.length > 0) {
+                html += `<ul>`;
+                node.children.forEach(child => {
+                    if (child.children) {
+                        html += `<li><strong>${child.title}</strong>`;
+                        html += renderNestedList(child.children);
+                        html += `</li>`;
+                    } else {
+                        html += `<li>${child.title}</li>`;
+                    }
+                });
+                html += `</ul>`;
+            }
+            html += `</div>`;
+            return html;
+        }
+
+        function renderNestedList(children) {
+            let html = `<ul class="nested">`;
+            children.forEach(c => {
+                if (c.children) {
+                    html += `<li><strong>${c.title}</strong>${renderNestedList(c.children)}</li>`;
+                } else {
+                    html += `<li>${c.title}</li>`;
+                }
+            });
+            html += `</ul>`;
+            return html;
+        }
+
+        function renderMindmap() {
+            const container = document.getElementById('mindmapContainer');
+            if (!mindmapData || mindmapData.length === 0) return;
+            const root = mindmapData[0];
+            let html = `<div class="main-node">${root.title}</div>`;
+            html += `<div class="mindmap-node">`;
+            root.children.forEach(branch => {
+                html += renderBranch(branch);
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // 中文字符计数
+        function countChineseCharacters(str) {
+            const chineseRegex = /[\u4e00-\u9fa5]/g;
+            const matches = str.match(chineseRegex);
+            return matches ? matches.length : 0;
+        }
+
+        // 渲染主观题（带字数统计事件）
+        function renderSubjectiveQuiz() {
+            const container = document.getElementById('quizContainer');
+            let html = '';
+            subjectiveQuestions.forEach(section => {
+                html += `<div class="quiz-section">`;
+                html += `<div class="section-title">${section.section}</div>`;
+                if (section.type === 'pinyin') {
+                    html += `<div class="pinyin-row">`;
+                    section.items.forEach(item => {
+                        html += `<div class="pinyin-item"><label>${item.label}</label> <input type="text" data-key="${item.key}" placeholder="拼音"></div>`;
+                    });
+                    html += `</div>`;
+                } else if (section.type === 'fillInline') {
+                    section.items.forEach(item => {
+                        html += `<div class="fill-item"><div class="fill-inline">`;
+                        if (item.before) html += `<span class="text-part">${item.before}</span>`;
+                        html += `<input type="text" class="dash-input" data-key="${item.key}" placeholder="填写答案">`;
+                        if (item.after) html += `<span class="text-part">${item.after}</span>`;
+                        html += `</div></div>`;
+                    });
+                } else if (section.type === 'essay') {
+                    section.items.forEach(item => {
+                        html += `<div class="sub-question"><div class="question-stem">${item.question}</div>`;
+                        html += `<div class="textarea-box">`;
+                        html += `<textarea data-key="${item.key}" rows="${item.key === 'open' ? 6 : 4}" placeholder="请输入你的答案..."></textarea>`;
+                        if (item.key === 'open') {
+                            html += `<div class="word-count" id="wordCountOpen">0 中文字符 (需≥150)</div>`;
+                        }
+                        html += `</div></div>`;
+                    });
+                }
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+
+            // 为开放题绑定字数统计
+            const openTextarea = document.querySelector('textarea[data-key="open"]');
+            if (openTextarea) {
+                const wordCountDiv = document.getElementById('wordCountOpen');
+                openTextarea.addEventListener('input', function() {
+                    const cnt = countChineseCharacters(this.value);
+                    wordCountDiv.textContent = `${cnt} 中文字符 (需≥150)`;
+                    if (cnt < 150) {
+                        wordCountDiv.classList.add('warning');
+                    } else {
+                        wordCountDiv.classList.remove('warning');
+                    }
+                });
+            }
+        }
+
+        // 验证所有题目是否填写完整，并返回答案对象
+        function validateAndCollectAnswers() {
+            const answers = {};
+            let allFilled = true;
+            let missingFields = [];
+
+            // 收集所有输入
+            document.querySelectorAll('#quizContainer input[data-key]').forEach(input => {
+                const val = input.value.trim();
+                answers[input.dataset.key] = val;
+                if (val === '') {
+                    allFilled = false;
+                    missingFields.push(input.dataset.key);
+                }
+            });
+
+            document.querySelectorAll('#quizContainer textarea[data-key]').forEach(ta => {
+                const val = ta.value.trim();
+                answers[ta.dataset.key] = val;
+                if (ta.dataset.key === 'open') {
+                    const cnt = countChineseCharacters(val);
+                    if (cnt < 150) {
+                        allFilled = false;
+                        missingFields.push('开放题（字数不足150）');
+                    }
+                } else if (val === '') {
+                    allFilled = false;
+                    missingFields.push(ta.dataset.key);
+                }
+            });
+
+            return { allFilled, missingFields, answers };
+        }
+
+        // 批改拼音和默写，返回得分和错题列表
+        function gradeAnswers(answers) {
+            let score = 0;
+            const details = [];
+
+            // 拼音判分（每题2分）
+            const pinyinSection = subjectiveQuestions.find(s => s.type === 'pinyin');
+            pinyinSection.items.forEach(item => {
+                const userAns = answers[item.key] || '';
+                const isCorrect = userAns.trim().toLowerCase() === item.correct.toLowerCase();
+                if (isCorrect) score += 2;
+                details.push({
+                    key: item.key,
+                    question: item.label,
+                    user: userAns,
+                    correct: item.correct,
+                    isCorrect,
+                    points: isCorrect ? 2 : 0
+                });
+            });
+
+            // 默写判分（每空3分）
+            const fillSection = subjectiveQuestions.find(s => s.type === 'fillInline');
+            fillSection.items.forEach(item => {
+                const userAns = answers[item.key] || '';
+                // 简单精确匹配，忽略前后空格
+                const isCorrect = userAns.trim() === item.correct;
+                if (isCorrect) score += 3;
+                details.push({
+                    key: item.key,
+                    question: item.before + '______' + item.after,
+                    user: userAns,
+                    correct: item.correct,
+                    isCorrect,
+                    points: isCorrect ? 3 : 0
+                });
+            });
+
+            return { score, details };
+        }
+
+        // 提交处理
+        function handleSubmitQuiz() {
+            const { allFilled, missingFields, answers } = validateAndCollectAnswers();
+            if (!allFilled) {
+                alert('请完成所有题目（开放题需≥150中文字符）。缺少：' + missingFields.join(', '));
+                return;
+            }
+
+            // 批改
+            const { score, details } = gradeAnswers(answers);
+
+            // 生成结果文本
+            const total = totalScorePinyinFill;
+            const resultDiv = document.getElementById('quizResult');
+            let resultHtml = `✅ 提交成功！\n拼音+默写得分为：${score} / ${total}\n\n`;
+            const wrongItems = details.filter(d => !d.isCorrect);
+            if (wrongItems.length > 0) {
+                resultHtml += '❌ 错题明细：\n';
+                wrongItems.forEach(w => {
+                    resultHtml += `- ${w.question} 你的答案：${w.user}，正确答案：${w.correct}\n`;
+                });
+            } else {
+                resultHtml += '🎉 拼音和默写全部正确！';
+            }
+
+            // 保存记录（包含得分、细节、所有答案）
+            const record = {
+                timestamp: new Date().toLocaleString('zh-CN', { hour12: false }),
+                score: score,
+                total: total,
+                details: details,
+                answers: answers,
+                summary: `得分${score}/${total}，错题${wrongItems.length}`
+            };
+            saveRecord(record);
+
+            resultDiv.innerHTML = resultHtml;
+        }
+
+        // 渲染后台数据
+        function renderAdmin() {
+            const records = getStoredRecords();
+            const container = document.getElementById('adminRecords');
+            if (records.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#666;">📭 还没有任何答题记录，快去练习吧！</p>';
+                return;
+            }
+
+            let tableHTML = `<table class="record-table"><tr><th>提交时间</th><th>得分/总分</th><th>错题数</th><th>答案摘要</th></tr>`;
+            records.slice().reverse().forEach(rec => {
+                const wrongCount = rec.details ? rec.details.filter(d => !d.isCorrect).length : '?';
+                tableHTML += `<tr>
+                    <td>${rec.timestamp || '未知'}</td>
+                    <td>${rec.score || 0} / ${rec.total || 25}</td>
+                    <td>${wrongCount}</td>
+                    <td style="text-align:left; max-width:300px;">${rec.summary || '无摘要'}</td>
+                </tr>`;
+            });
+            tableHTML += '</table>';
+            container.innerHTML = tableHTML;
+        }
+
+        // 事件绑定
+        window.addEventListener('load', function() {
+            renderMindmap();
+
+            document.getElementById('optionMindmap').addEventListener('click', function() {
+                showView('mindmap');
+            });
+            document.getElementById('optionQuiz').addEventListener('click', function() {
+                renderSubjectiveQuiz();
+                showView('quiz');
+                document.getElementById('quizResult').innerHTML = '尚未提交任何答案。';
+            });
+
+            document.getElementById('goHomeBtn').addEventListener('click', function() {
+                showView('home');
+            });
+            document.getElementById('goMindmapBtn').addEventListener('click', function() {
+                showView('mindmap');
+            });
+            document.getElementById('goQuizBtn').addEventListener('click', function() {
+                renderSubjectiveQuiz();
+                showView('quiz');
+                document.getElementById('quizResult').innerHTML = '尚未提交任何答案。';
+            });
+            document.getElementById('goAdminBtn').addEventListener('click', function() {
+                renderAdmin();
+                showView('admin');
+            });
+
+            document.getElementById('backFromMindmap').addEventListener('click', function() {
+                showView('home');
+            });
+            document.getElementById('backFromQuiz').addEventListener('click', function() {
+                showView('home');
+            });
+            document.getElementById('backFromAdmin').addEventListener('click', function() {
+                showView('home');
+            });
+
+            document.getElementById('submitQuizBtn').addEventListener('click', function() {
+                handleSubmitQuiz();
+            });
+
+            document.getElementById('refreshAdminBtn').addEventListener('click', function() {
+                renderAdmin();
+            });
+            document.getElementById('clearRecordsBtn').addEventListener('click', function() {
+                if(confirm('确认删除所有历史记录吗？')) {
+                    clearAllRecords();
+                    renderAdmin();
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>
